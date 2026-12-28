@@ -111,7 +111,7 @@ function createWater(scene) {
     );
     shader.vertexShader = shader.vertexShader.replace(
       '#include <begin_vertex>',
-      '#include <begin_vertex>\ntransformed.z += sin(position.x * 0.12 + uTime) * 0.09 + cos(position.y * 0.16 + uTime * 0.7) * 0.065;'
+      '#include <begin_vertex>\ntransformed.y += sin(position.x * 0.12 + uTime) * 0.09 + cos(position.y * 0.16 + uTime * 0.7) * 0.065;'
     );
     material.userData.shader = shader;
   };
