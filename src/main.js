@@ -263,7 +263,7 @@ function updatePlayer(delta, time) {
       player.position.x = nextX;
       player.position.z = nextZ;
     }
-    player.rotation.y = Math.atan2(moveVector.x, -moveVector.z);
+    player.rotation.y = Math.atan2(-moveVector.x, -moveVector.z);
   } else {
     worldVelocity.set(0, 0, 0);
   }
