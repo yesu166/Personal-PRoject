@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#10162b" />
+    <meta name="description" content="A little island adventure beneath a sky full of stars." />
+    <title>Little Lights ✦</title>
+  </head>
+  <body>
+    <main id="game">
+      <div id="game-canvas" aria-label="Little Lights 3D game world"></div>
+
+      <section class="welcome-screen" id="welcome-screen">
+        <div class="welcome-card">
+          <div class="eyebrow"><span class="eyebrow-star">✦</span> A LITTLE ISLAND ADVENTURE</div>
+          <h1>Little <em>Lights</em></h1>
+          <p class="welcome-copy">Somewhere between the sea and the stars,<br />a little journey is waiting.</p>
+          <button class="primary-button" id="start-button">Begin the journey <span>↗</span></button>
+          <div class="welcome-foot">BEST EXPERIENCED WITH SOUND ON</div>
+        </div>
+      </section>
+
+      <header class="game-hud" id="game-hud">
+        <div class="hud-brand"><span>✦</span> LITTLE LIGHTS</div>
+        <div class="quest-pill">
+          <span class="quest-icon">✧</span>
+          <span id="quest-text">Find the five scattered lights</span>
+          <span class="quest-count" id="quest-count">0 / 5</span>
+        </div>
+      </header>
+
+      <div class="location-label" id="location-label">THE QUIET SHORE</div>
+      <div class="toast" id="toast" role="status"></div>
+      <div class="interaction-prompt" id="interaction-prompt">Press <kbd>E</kbd> to open the lighthouse</div>
+
+      <div class="desktop-controls" id="desktop-controls">
+        <span><kbd>W A S D</kbd> MOVE</span>
+        <span><kbd>SHIFT</kbd> RUN</span>
+        <span><kbd>SPACE</kbd> JUMP</span>
+        <span><kbd>DRAG</kbd> LOOK</span>
+      </div>
+
+      <div class="mobile-controls" id="mobile-controls">
+        <div class="joystick" id="joystick">
+          <div class="joystick-knob" id="joystick-knob"></div>
+        </div>
+        <div class="mobile-actions">
+          <button id="jump-button" aria-label="Jump">↑</button>
+          <button id="interact-button" aria-label="Interact">✦</button>
+        </div>
+      </div>
+
+      <section class="ending-screen" id="ending-screen">
+        <div class="ending-card">
+          <div class="ending-sparkle">✧</div>
+          <div class="eyebrow">THE LIGHTHOUSE IS AWAKE</div>
+          <h2>And the night<br /><em>feels a little brighter.</em></h2>
+          <p class="ending-letter">For all the little moments that made this year glow. May the next one bring new places to wander, new things to discover, and a thousand reasons to smile.</p>
+          <div class="ending-signature">A LITTLE LIGHT, FOR YOU <span>✦</span></div>
+          <button class="primary-button" id="play-again-button">Wander again <span>↗</span></button>
+        </div>
+      </section>
+      <div class="vignette" aria-hidden="true"></div>
+    </main>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
