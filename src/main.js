@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import './style.css';
 import { createTraveller, createWorld, terrainHeight } from './world.js';
+import { loadCharacter } from './characters.js';
 
 const canvasHost = document.querySelector('#game-canvas');
 const renderer = new THREE.WebGLRenderer({
@@ -25,11 +26,11 @@ const camera = new THREE.PerspectiveCamera(52, window.innerWidth / window.innerH
 camera.position.set(0, 9, 43);
 
 const world = createWorld(scene);
-const player = createTraveller(0x71959a, 0x26334a, 0xe7c58c);
+let player = createTraveller(0x71959a, 0x26334a, 0xe7c58c);
 player.position.set(0, terrainHeight(0, 27) + 0.1, 27);
 scene.add(player);
 
-const companion = createTraveller(0xb58c9e, 0x382f48, 0xd6d4a4);
+let companion = createTraveller(0xb58c9e, 0x382f48, 0xd6d4a4);
 companion.scale.setScalar(0.9);
 companion.position.set(3.1, terrainHeight(3.1, 26) + 0.1, 26);
 scene.add(companion);
@@ -57,6 +58,9 @@ const clock = new THREE.Clock();
 const moveVector = new THREE.Vector3();
 const cameraTarget = new THREE.Vector3();
 const cameraOffset = new THREE.Vector3();
+const worldVelocity = new THREE.Vector3();
+let playerRig = null;
+let companionRig = null;
 let started = false;
 let ended = false;
 let collectedCount = 0;
@@ -79,6 +83,34 @@ function showToast(message) {
   toastTimer = 2.5;
 }
 
+async function loadTravellerModels() {
+  try {
+    const [mainCharacter, companionCharacter] = await Promise.all([
+      loadCharacter('/models/sky-cotl-sky-kid.glb', { style: 'mina', targetHeight: 2.25 }),
+      loadCharacter('/models/skykid-unity.glb', { style: 'companion', targetHeight: 2.05 })
+    ]);
+
+    mainCharacter.root.position.copy(player.position);
+    mainCharacter.root.rotation.copy(player.rotation);
+    companionCharacter.root.position.copy(companion.position);
+    companionCharacter.root.rotation.copy(companion.rotation);
+
+    scene.remove(player);
+    scene.remove(companion);
+    player = mainCharacter.root;
+    companion = companionCharacter.root;
+    playerRig = mainCharacter;
+    companionRig = companionCharacter;
+    scene.add(player);
+    scene.add(companion);
+
+    showToast('Both little travellers are ready ✦');
+  } catch (error) {
+    console.error('Could not load the custom GLB travellers. Check public/models/.', error);
+    showToast('Add the two GLB files to public/models to use the custom travellers.');
+  }
+}
+
 function setHudVisible(visible) {
   for (const element of [ui.hud, ui.location, ui.controls]) {
     element.classList.toggle('is-visible', visible);
@@ -94,6 +126,8 @@ function updateProgress() {
     ui.quest.textContent = 'Find the five scattered lights';
   }
 }
+
+loadTravellerModels();
 
 function startGame() {
   if (started) return;
@@ -222,6 +256,7 @@ function updatePlayer(delta, time) {
   if (moving) {
     moveVector.normalize().applyAxisAngle(new THREE.Vector3(0, 1, 0), cameraYaw);
     const speed = input.running ? 9.2 : 5.7;
+    worldVelocity.copy(moveVector).multiplyScalar(speed);
     const nextX = player.position.x + moveVector.x * speed * delta;
     const nextZ = player.position.z + moveVector.z * speed * delta;
     if (Math.hypot(nextX, nextZ) < 38.2) {
@@ -229,20 +264,24 @@ function updatePlayer(delta, time) {
       player.position.z = nextZ;
     }
     player.rotation.y = Math.atan2(moveVector.x, -moveVector.z);
+  } else {
+    worldVelocity.set(0, 0, 0);
   }
 
   jumpVelocity -= 19 * delta;
   jumpHeight = Math.max(0, jumpHeight + jumpVelocity * delta);
   if (jumpHeight === 0) jumpVelocity = 0;
   player.position.y = terrainHeight(player.position.x, player.position.z) + 0.1 + jumpHeight;
-  player.userData.animate(time, moving);
+  if (playerRig) playerRig.update(delta, time, moving, worldVelocity, terrainHeight);
+  else if (player.userData.animate) player.userData.animate(time, moving);
 
   const companionTarget = new THREE.Vector3(player.position.x + 2.4, 0, player.position.z + 1.5);
   companion.position.x = THREE.MathUtils.damp(companion.position.x, companionTarget.x, 1.7, delta);
   companion.position.z = THREE.MathUtils.damp(companion.position.z, companionTarget.z, 1.7, delta);
   companion.position.y = terrainHeight(companion.position.x, companion.position.z) + 0.1;
   companion.rotation.y = Math.sin(time * 0.6) * 0.2 - 0.5;
-  companion.userData.animate(time + 1, false, true);
+  if (companionRig) companionRig.update(delta, time + 1, false, new THREE.Vector3(), terrainHeight);
+  else if (companion.userData.animate) companion.userData.animate(time + 1, false, true);
 
   for (const item of world.collectibles) {
     if (item.collected) continue;
