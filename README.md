@@ -8,7 +8,7 @@ You arrive on a quiet shore with a small companion. Explore the island, collect 
 
 Requirements: Node.js 20+ and npm.
 
-1. Download the [Little Lights character asset pack](https://github.com/yesu166/Personal-PRoject) from the conversation attachment supplied with this project.
+1. Download the Little Lights character asset ZIP supplied in this chat.
 2. Extract the ZIP into the repository root. It creates `public/models/` with both GLB files and their attribution.
 3. Run:
 
