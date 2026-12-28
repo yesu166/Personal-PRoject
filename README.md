@@ -1,105 +1,50 @@
-# Personal Project — Godot MCP
+# Little Lights ✦
 
-A from-scratch, lightweight Model Context Protocol (MCP) server for inspecting and controlling a Godot project during development.
+A tiny, atmospheric 3D island adventure made for the browser.
 
-> Status: starter scaffold. The initial version focuses on safe project discovery and editor/scene inspection. Mutating tools will be added behind explicit, narrowly scoped operations.
+You arrive on a quiet shore with a small companion. Explore the island, collect five lost lights, and bring them back to the lighthouse. This is the first playable foundation: original procedural scenery and characters, no heavyweight asset downloads.
 
-## Goals
+## Run locally
 
-- Work with Godot 4.x projects.
-- Connect from OpenCode through MCP over stdio.
-- Keep the server independent from Blender MCP.
-- Prefer inspect/read operations before introducing scene or script mutation.
-- Keep the integration small, understandable, and easy to extend.
-
-## Planned architecture
-
-```text
-OpenCode
-   │ MCP (stdio)
-   ▼
-personal-project-mcp (Python)
-   │
-   ├── project discovery and validation
-   ├── safe file/project inspection
-   └── local Godot editor bridge (future addon)
-          │ WebSocket on localhost only
-          ▼
-       Godot Editor
-```
-
-## Repository layout
-
-- `src/personal_godot_mcp/` — MCP server package.
-- `tests/` — unit tests.
-- `docs/` — protocol and security notes.
-- `godot_addon/` — reserved for the Godot-side editor plugin.
-
-## Requirements
-
-- Python 3.11+
-- `uv`
-- Godot 4.4+ recommended (the server itself does not bundle Godot)
-
-## Setup
+Requirements: Node.js 20+ and npm.
 
 ```powershell
-uv sync
-uv run personal-godot-mcp --help
+npm install
+npm run dev
 ```
 
-Run the server for a project:
+Open the local URL printed by Vite.
 
-```powershell
-uv run personal-godot-mcp --project "D:\\path\\to\\your\\godot-project"
-```
+## Controls
 
-The initial scaffold exposes only safe project inspection tools. It does not execute arbitrary shell commands, evaluate GDScript, or modify project files.
+- WASD / arrow keys: move
+- Shift: run
+- Space: jump
+- E: interact at the lighthouse
+- Drag the mouse: orbit the camera
+- On touch screens: use the on-screen joystick and action buttons
 
-## OpenCode configuration
+## Current prototype
 
-Add a server entry to your OpenCode configuration (adjust the project path):
+- Stylized low-poly island surrounded by animated water
+- Cosmic night sky with a distant black-hole / accretion-ring landmark
+- Village, dock, flower meadow, trees, and lighthouse
+- Two original procedural traveller characters
+- Five collectible lights and a simple New Year ending
+- Responsive controls and capped pixel ratio for modest hardware
 
-```json
-{
-  "mcp": {
-    "servers": {
-      "personal-godot": {
-        "type": "local",
-        "command": ["uv", "run", "--directory", "D:\\path\\to\\Personal-PRoject", "personal-godot-mcp", "--project", "D:\\path\\to\\your\\godot-project"]
-      }
-    }
-  }
-}
-```
+## Direction
 
-Check the current OpenCode MCP configuration format for your installed version before merging this example into an existing config. Preserve your Blender and other server entries.
+The visual target is a celestial storybook: warm handcrafted island details under an enormous, quiet cosmic sky. The first pass deliberately uses lightweight geometry and procedural materials. We'll replace or refine pieces with custom Blender assets as the world takes shape.
 
-## Development
+## Performance philosophy
 
-```powershell
-uv sync --all-groups
-uv run pytest
-uv run ruff check .
-uv run mypy src
-```
+Keep the experience beautiful per millisecond:
+- WebGL renderer with a capped device pixel ratio
+- Reused geometries and instanced decorative objects where practical
+- No runtime global illumination or heavy volumetric effects
+- Small, readable scene composition before adding expensive effects
 
-## Roadmap
+## Project status
 
-1. Safe project discovery and project metadata.
-2. Scene tree and node inspection through a Godot editor addon.
-3. Runtime control, logs, screenshots, and input simulation.
-4. Explicit scene/node editing with validation and undo support.
-5. Profiling and export helpers.
-
-## Security model
-
-- Default to read-only.
-- Only bind local bridge services to loopback.
-- Validate project paths and restrict file reads to the selected project root.
-- Never expose arbitrary command execution as an MCP tool.
-- Require explicit opt-in for any future write-capable tool.
-
-## License
-
-MIT. See [LICENSE](LICENSE).
+Early playable prototype. Art, movement feel, island layout, story, sound, and ending are all open for iteration.
