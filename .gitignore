@@ -1,25 +1,8 @@
-# Python
-__pycache__/
-*.py[cod]
-.pytest_cache/
-.mypy_cache/
-.ruff_cache/
-.coverage
-htmlcov/
-.venv/
-venv/
+node_modules/
 dist/
-build/
-*.egg-info/
-
-# Godot generated files
-.godot/
-.import/
-export.cfg
-export_presets.cfg
-
-# Editors / OS
-.vscode/
-.idea/
+.vite/
 .DS_Store
 Thumbs.db
+.env
+.env.*
+!.env.example
