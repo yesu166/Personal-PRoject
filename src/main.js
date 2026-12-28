@@ -59,6 +59,8 @@ const moveVector = new THREE.Vector3();
 const cameraTarget = new THREE.Vector3();
 const cameraOffset = new THREE.Vector3();
 const worldVelocity = new THREE.Vector3();
+const companionVelocity = new THREE.Vector3();
+const previousCompanionPosition = new THREE.Vector3();
 let playerRig = null;
 let companionRig = null;
 let started = false;
@@ -94,6 +96,7 @@ async function loadTravellerModels() {
     mainCharacter.root.rotation.copy(player.rotation);
     companionCharacter.root.position.copy(companion.position);
     companionCharacter.root.rotation.copy(companion.rotation);
+    previousCompanionPosition.copy(companion.position);
 
     scene.remove(player);
     scene.remove(companion);
@@ -276,12 +279,19 @@ function updatePlayer(delta, time) {
   else if (player.userData.animate) player.userData.animate(time, moving);
 
   const companionTarget = new THREE.Vector3(player.position.x + 2.4, 0, player.position.z + 1.5);
+  previousCompanionPosition.copy(companion.position);
   companion.position.x = THREE.MathUtils.damp(companion.position.x, companionTarget.x, 1.7, delta);
   companion.position.z = THREE.MathUtils.damp(companion.position.z, companionTarget.z, 1.7, delta);
   companion.position.y = terrainHeight(companion.position.x, companion.position.z) + 0.1;
-  companion.rotation.y = Math.sin(time * 0.6) * 0.2 - 0.5;
-  if (companionRig) companionRig.update(delta, time + 1, false, new THREE.Vector3(), terrainHeight);
-  else if (companion.userData.animate) companion.userData.animate(time + 1, false, true);
+  companionVelocity.subVectors(companion.position, previousCompanionPosition);
+  companionVelocity.y = 0;
+  companionVelocity.divideScalar(Math.max(delta, 0.001));
+  const companionMoving = companionVelocity.lengthSq() > 0.12;
+  if (companionMoving) {
+    companion.rotation.y = Math.atan2(-companionVelocity.x, -companionVelocity.z);
+  }
+  if (companionRig) companionRig.update(delta, time + 1, companionMoving, companionVelocity, terrainHeight);
+  else if (companion.userData.animate) companion.userData.animate(time + 1, companionMoving, true);
 
   for (const item of world.collectibles) {
     if (item.collected) continue;
